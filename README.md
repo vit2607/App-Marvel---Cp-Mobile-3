@@ -1,214 +1,192 @@
-# 📱 EduNav - Meu Projeto de Navegação React Native
+# 🎓 EduNav - React Native Navigation Demo
 
-## 🎯 Sobre Meu Projeto
+[![React Native](https://img.shields.io/badge/React%20Native-0.72.6-blue.svg)](https://reactnative.dev/)
+[![React Navigation](https://img.shields.io/badge/React%20Navigation-v6-purple.svg)](https://reactnavigation.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Desenvolvi o EduNav como projeto acadêmico para demonstrar meu aprendizado dos três principais tipos de navegação em React Native. Escolhi criar um aplicativo educacional porque queria mostrar na prática como integrar:
+Um aplicativo educacional completo demonstrando os **três principais tipos de navegação** em React Native através de um caso de uso prático: uma plataforma de cursos online.
 
-- **Stack Navigation**: Para navegação hierárquica entre telas relacionadas
-- **Tab Navigation**: Para acesso rápido às seções principais  
-- **Drawer Navigation**: Para funcionalidades secundárias em menu lateral
+## 🎯 Objetivo do Projeto
 
-### 📋 Minha Escolha do Caso de Uso
+Este projeto foi desenvolvido para demonstrar na prática:
+- **Stack Navigation**: Navegação hierárquica (Cursos → Detalhes → Aula)
+- **Tab Navigation**: Navegação principal por abas (Início, Cursos, Buscar, Perfil)
+- **Drawer Navigation**: Menu lateral para funcionalidades secundárias
 
-Optei por simular uma plataforma de cursos online porque permite demonstrar todos os tipos de navegação de forma natural e intuitiva. O usuário pode navegar entre cursos (Stack), acessar seções principais (Tab) e configurações no menu lateral (Drawer).
+## � Funcionalidades
 
-## 🚀 Como Preparei o Ambiente
+### Navegação Principal
+- 🏠 **Tela Inicial**: Apresentação e demonstração dos tipos de navegação
+- 📚 **Cursos**: Lista de cursos disponíveis com navegação para detalhes
+- 🔍 **Buscar**: Sistema de pesquisa de conteúdos
+- 👤 **Perfil**: Informações do usuário e estatísticas
 
-### 1. Node.js
-Instalei o Node.js (versão 16 ou superior):
-- Baixei em https://nodejs.org/ para Windows
-- Configurei as variáveis de ambiente
+### Stack Navigation
+- 📚 **Lista de Cursos** → 📖 **Detalhes** → 🎥 **Aula**
+- Navegação hierárquica com botões de voltar
+- Passagem de parâmetros entre telas
 
-### 2. React Native CLI
+### Drawer Navigation  
+- ⭐ **Favoritos**: Cursos salvos pelo usuário
+- ⚙️ **Configurações**: Preferências do aplicativo
+- ℹ️ **Sobre**: Informações detalhadas do projeto
+
+## 🛠️ Tecnologias Utilizadas
+
+- **React Native** 0.72.6
+- **React Navigation** v6
+  - `@react-navigation/native`
+  - `@react-navigation/stack`
+  - `@react-navigation/bottom-tabs`
+  - `@react-navigation/drawer`
+- **React Native Screens**
+- **React Native Gesture Handler**
+- **React Native Vector Icons**
+
+## ⚡ Instalação e Execução
+
+### Pré-requisitos
+- Node.js (v16 ou superior)
+- React Native CLI
+- Android Studio (para Android)
+- Xcode (para iOS - macOS apenas)
+
+### 1. Clone o repositório
 ```bash
-npm install -g react-native-cli
+git clone https://github.com/Krassoo/EduNav.git
+cd EduNav
 ```
 
-### 3. Android Studio
-Para desenvolvimento Android configurei:
-- Android Studio completo
-- Android SDK
-- Variáveis de ambiente (ANDROID_HOME)
-- Emulador Android para testes
-
-### 4. Java Development Kit (JDK)
-- Instalei o JDK 11
-- Configurei a variável JAVA_HOME
-
-## 🛠️ Como Executar Meu Projeto
-
-### 1. Instalar Dependências
+### 2. Instale as dependências
 ```bash
-# No diretório do projeto
 npm install
 ```
 
-### 2. Executar com Expo (Recomendado)
-```bash
-# Inicie o servidor Expo
-npx expo start --web
+### 3. Execute o projeto
 
-# Ou para Android/iOS
-npx expo start
-```
-
-### 3. Executar no Android (React Native CLI)
+#### Android
 ```bash
-# Inicie o Metro bundler
+# Inicie o Metro Bundler
 npx react-native start
 
-# Execute no Android
+# Em outro terminal, execute no Android
 npx react-native run-android
 ```
 
-## 📱 Como Organizei o Projeto
+#### iOS (macOS apenas)
+```bash
+# Instale dependências do iOS
+cd ios && pod install && cd ..
+
+# Execute no iOS
+npx react-native run-ios
+```
+
+#### Demo Web
+Para ver uma simulação do aplicativo em funcionamento:
+```bash
+# Inicie o servidor web da demo
+cd web
+npx serve -s . -p 3000
+
+# Acesse: http://localhost:3000
+```
+
+## 📁 Estrutura do Projeto
 
 ```
-EduNav/
+edunav-react-native/
 ├── src/
-│   ├── screens/
-│   │   ├── HomeScreen.js          # Criei a tela inicial
-│   │   ├── CoursesScreen.js       # Lista de cursos (Stack Nav)
-│   │   ├── CourseDetailScreen.js  # Detalhes do curso (Stack Nav)
-│   │   ├── LessonScreen.js        # Tela de aula (Stack Nav)
-│   │   ├── SearchScreen.js        # Busca (Tab Nav)
-│   │   ├── ProfileScreen.js       # Perfil (Tab Nav)
-│   │   ├── FavoritesScreen.js     # Favoritos (Drawer Nav)
-│   │   ├── SettingsScreen.js      # Configurações (Drawer Nav)
-│   │   └── AboutScreen.js         # Sobre (Drawer Nav)
-│   └── components/
-├── App.js                         # Onde configurei toda a navegação
-├── package.json                   # Minhas dependências
-└── README.md                      # Este arquivo
+│   ├── screens/           # 9 telas do aplicativo
+│   │   ├── HomeScreen.js          # 🏠 Tela inicial
+│   │   ├── CoursesScreen.js       # 📚 Lista de cursos
+│   │   ├── CourseDetailScreen.js  # 📖 Detalhes do curso
+│   │   ├── LessonScreen.js        # 🎥 Tela da aula
+│   │   ├── SearchScreen.js        # 🔍 Busca
+│   │   ├── ProfileScreen.js       # 👤 Perfil
+│   │   ├── FavoritesScreen.js     # ⭐ Favoritos
+│   │   ├── SettingsScreen.js      # ⚙️ Configurações
+│   │   └── AboutScreen.js         # ℹ️ Sobre
+│   └── components/        # Componentes reutilizáveis
+├── web/                   # Demo web interativa
+├── android/              # Configurações Android
+├── ios/                  # Configurações iOS
+├── App.js                # Configuração principal da navegação
+├── README.md             # Este arquivo
+├── RELATORIO.md          # Relatório acadêmico detalhado
+└── SETUP.md              # Guia de configuração do ambiente
 ```
 
-## 🧭 Minha Implementação dos Tipos de Navegação
+## 🎨 Componentes Obrigatórios Utilizados
 
-### Stack Navigation - O que Aprendi
-**Implementei o fluxo**: Cursos → Detalhes do Curso → Aula
+Todos os componentes React Native obrigatórios foram implementados:
 
-Descobri que Stack Navigation é perfeito para:
-- Navegação hierárquica com histórico automático
-- Passagem de parâmetros entre telas
-- Fluxos lineares onde o usuário avança e volta
+- ✅ **View**: Containers e layout
+- ✅ **ScrollView**: Listas roláveis
+- ✅ **Text**: Textos e títulos
+- ✅ **Button**: Botões de ação
+- ✅ **Image**: Ícones e imagens
+- ✅ **StyleSheet**: Estilização
+- ✅ **TouchableOpacity**: Botões customizados
+- ✅ **TextInput**: Campos de entrada
+- ✅ **Alert**: Notificações do sistema
 
-**Vantagens que observei**:
-- Navegação intuitiva para o usuário
-- Histórico automático (botão voltar)
-- Ideal para fluxos sequenciais
+## 📋 Tipos de Navegação Implementados
 
-**Limitações que encontrei**:
-- Pode consumir mais memória em pilhas grandes
-- Menos flexível para navegação não-linear
+### 1. 📱 Tab Navigation
+- **Localização**: Barra inferior
+- **Telas**: Início, Cursos, Buscar, Perfil
+- **Vantagem**: Acesso rápido às seções principais
+- **Uso**: Navegação entre funcionalidades primárias
 
-### Tab Navigation - Minha Experiência
-**Criei as seções**: Início | Cursos | Buscar | Perfil
+### 2. 📚 Stack Navigation  
+- **Localização**: Dentro da aba "Cursos"
+- **Fluxo**: Cursos → Detalhes → Aula
+- **Vantagem**: Navegação hierárquica intuitiva
+- **Uso**: Aprofundamento em conteúdo específico
 
-Aprendi que Tab Navigation é excelente para:
-- Acesso imediato às principais funcionalidades
-- Estado preservado entre navegações
-- Interface familiar aos usuários
+### 3. ☰ Drawer Navigation
+- **Localização**: Menu lateral esquerdo
+- **Telas**: Favoritos, Configurações, Sobre
+- **Vantagem**: Economia de espaço na interface
+- **Uso**: Funcionalidades secundárias e configurações
 
-**Benefícios que notei**:
-- Usuário sempre sabe onde está
-- Funcionalidades principais sempre visíveis
-- Troca rápida entre seções
+## 🔧 Configuração do Ambiente
 
-**Desafios que enfrentei**:
-- Limitado a poucas seções (máximo 5 recomendado)
-- Ocupa espaço permanente na tela
+Consulte o arquivo [SETUP.md](SETUP.md) para instruções detalhadas de configuração do ambiente de desenvolvimento.
 
-### Drawer Navigation - Como Implementei
-**Organizei**: Favoritos | Configurações | Sobre
+## 📖 Relatório Acadêmico
 
-Percebi que Drawer Navigation é ideal para:
-- Funcionalidades secundárias
-- Manter interface principal limpa
-- Muitas opções sem poluir a tela
+O arquivo [RELATORIO.md](RELATORIO.md) contém a análise completa dos tipos de navegação, incluindo:
+- Comparativo técnico detalhado
+- Vantagens e desvantagens de cada tipo
+- Casos de uso recomendados
+- Implementação prática
 
-**Vantagens que descobri**:
-- Economia de espaço na interface
-- Permite muitas opções de menu
-- Interface principal focada no conteúdo
+## 🤝 Contribuição
 
-**Dificuldades que superei**:
-- Menos descobrível para usuários novos
-- Requer gesto ou clique adicional
-
-## 🎨 Componentes que Usei
-
-Implementei todos os componentes obrigatórios conforme aprendi:
-
-- ✅ `View` - Para estruturar toda a interface visual
-- ✅ `ScrollView` - Para telas com muito conteúdo que precisa rolar
-- ✅ `Text` - Para todos os textos e informações
-- ✅ `Button` - Para criar botões interativos
-- ✅ `Image` - Para inserir imagens e logos
-- ✅ `StyleSheet` - Para centralizar e organizar estilos
-- ✅ `TouchableOpacity` - Para áreas clicáveis com feedback
-- ✅ `TextInput` - Para entrada de dados (implementei na busca)
-- ✅ `Alert` - Para mensagens e confirmações
-
-## 🔧 Problemas que Resolvi
-
-### Quando o Metro Bundler não iniciava
-```bash
-npx react-native start --reset-cache
-```
-
-### Erros de build no Android
-```bash
-cd android
-./gradlew clean
-cd ..
-npx react-native run-android
-```
-
-### Problemas com dependências
-```bash
-rm -rf node_modules
-npm install
-```
-
-## 📚 O que Aprendi
-
-### Recursos que Estudei
-- [Documentação React Native](https://reactnative.dev/)
-- [React Navigation Docs](https://reactnavigation.org/)
-- [Guias Android Development](https://developer.android.com/)
-
-### Conceitos que Dominei
-- Integração dos três tipos de navegação
-- Passagem de parâmetros entre telas
-- Gerenciamento de estado local e global
-- Componentização e reutilização de código
-- Estilização responsiva com StyleSheet
-- Configuração de navegação híbrida
-
-## 🎓 Informações do Meu Trabalho
-
-**Disciplina**: 3º Checkpoint - Mobile Development & IoT  
-**Meu Objetivo**: Demonstrar domínio prático dos tipos de navegação React Native  
-**Caso de Uso Escolhido**: Aplicativo educacional com navegação híbrida  
-**Período**: 2025  
-**Aluno**: Daniel
+1. Faça um fork do projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
 
 ## 📄 Licença
 
-Desenvolvi este projeto para fins acadêmicos como parte dos meus estudos em desenvolvimento mobile.
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+## 👨‍💻 Autor
+
+**Daniel (Krassoo)**
+- GitHub: [@Krassoo](https://github.com/Krassoo)
+- Email: daniwahbakrasil@gmail.com
+
+## 🙏 Agradecimentos
+
+- Documentação oficial do React Navigation
+- Comunidade React Native
+- Exemplos e tutoriais da comunidade
 
 ---
 
-## 🚨 Como Rodar Meu Projeto
-
-1. **Clone ou baixe meu projeto**
-2. **Abra o terminal no diretório**
-3. **Execute**: `npm install`
-4. **Para web**: `npx expo start --web`
-5. **Para mobile**: `npx expo start` (escaneie QR code com Expo Go)
-
-Navegue pelo app para ver todos os tipos de navegação que implementei funcionando juntos!
-
----
-
-**Desenvolvido por mim com ❤️ para aprender React Native na prática**
+⭐ **Se este projeto te ajudou, deixe uma estrela!** ⭐
