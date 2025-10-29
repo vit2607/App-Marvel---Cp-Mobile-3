@@ -57,8 +57,8 @@ Este projeto foi desenvolvido para demonstrar na prática:
 
 ### 1. Clone o repositório
 ```bash
-git clone https://github.com/SEU_USUARIO/edunav-react-native.git
-cd edunav-react-native
+git clone https://github.com/Krassao/EduNav.git
+cd EduNav
 ```
 
 ### 2. Instale as dependências
@@ -180,8 +180,8 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 👨‍💻 Autor
 
-**Daniel**
-- GitHub: [@daniel](https://github.com/daniel)
+**Daniel (Krassao)**
+- GitHub: [@Krassao](https://github.com/Krassao)
 - Email: daniwahbakrasil@gmail.com
 
 ## 🙏 Agradecimentos
