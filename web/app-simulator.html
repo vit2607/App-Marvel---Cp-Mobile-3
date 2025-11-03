@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 EduNav - Simulação Completa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .phone-container {
+            background: #1a1a1a;
+            border-radius: 30px;
+            padding: 8px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            position: relative;
+        }
+        
+        .phone-screen {
+            background: white;
+            border-radius: 25px;
+            width: 375px;
+            height: 812px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .status-bar {
+            background: #6366f1;
+            color: white;
+            padding: 12px 20px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .header {
+            background: #6366f1;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .menu-btn, .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .menu-btn:hover, .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .screen-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .tab-bar {
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 12px;
+            transition: all 0.2s;
+            color: #6b7280;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+        
+        .tab-item.active {
+            color: #6366f1;
+            background: #eff6ff;
+        }
+        
+        .tab-item span {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .tab-item small {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .drawer-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .drawer-menu {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 280px;
+            background: white;
+            z-index: 101;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .drawer-menu.open {
+            transform: translateX(0);
+        }
+        
+        .drawer-header {
+            background: #6366f1;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .drawer-header h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .drawer-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+        }
+        
+        .drawer-item:hover {
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+        
+        .drawer-item span {
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6366f1;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 45px 15px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 18px;
+        }
+        
+        .video-placeholder {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"><animate attributeName="r" values="2;20;2" dur="2s" repeatCount="indefinite"/></circle></svg>');
+        }
+        
+        .play-btn {
+            font-size: 48px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 32px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        input:checked + .slider {
+            background-color: #6366f1;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(28px);
+        }
+        
+        .breadcrumb {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #6366f1;
+            margin-bottom: 20px;
+            border-left: 4px solid #6366f1;
+        }
+        
+        .lesson-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .lesson-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .heart-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #e5e7eb;
+        }
+        
+        .heart-btn.favorited {
+            color: #ef4444;
+            animation: heartBeat 0.5s ease;
+        }
+        
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <span>🎓 EduNav</span>
+                <span id="statusTime">09:41</span>
+                <span>📶 ⚡ 100%</span>
+            </div>
+            
+            <!-- Header -->
+            <div class="header" id="appHeader">
+                <button class="menu-btn" onclick="toggleDrawer()" id="menuBtn">☰</button>
+                <h1 id="headerTitle">EduNav</h1>
+                <button class="back-btn" onclick="goBack()" id="backBtn" style="display: none;">←</button>
+            </div>
+            
+            <!-- Screen Content -->
+            <div class="screen-content" id="screenContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            
+            <!-- Tab Bar -->
+            <div class="tab-bar">
+                <div class="tab-item active" data-screen="home" onclick="navigateTo('home')">
+                    <span>🏠</span>
+                    <small>Início</small>
+                </div>
+                <div class="tab-item" data-screen="courses" onclick="navigateTo('courses')">
+                    <span>📚</span>
+                    <small>Cursos</small>
+                </div>
+                <div class="tab-item" data-screen="search" onclick="navigateTo('search')">
+                    <span>🔍</span>
+                    <small>Buscar</small>
+                </div>
+                <div class="tab-item" data-screen="profile" onclick="navigateTo('profile')">
+                    <span>👤</span>
+                    <small>Perfil</small>
+                </div>
+            </div>
+            
+            <!-- Drawer Overlay -->
+            <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()">
+                <div class="drawer-menu" id="drawerMenu" onclick="event.stopPropagation()">
+                    <div class="drawer-header">
+                        <h3>☰ Menu</h3>
+                        <p>Navegação Lateral</p>
+                    </div>
+                    <div class="drawer-item" onclick="navigateTo('favorites')">
+                        <span>⭐</span> Favoritos
+                    </div>
+                    <div class="drawer-item" onclick="navigateTo('settings')">
+                        <span>⚙️</span> Configurações
+                    </div>
+                    <div class="drawer-item" onclick="navigateTo('about')">
+                        <span>ℹ️</span> Sobre
+                    </div>
+                    <div class="drawer-item" onclick="closeDrawer()">
+                        <span>✖️</span> Fechar Menu
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Estado da aplicação
+        let currentScreen = 'home';
+        let navigationStack = ['home'];
+        let favorites = JSON.parse(localStorage.getItem('eduav-favorites') || '[]');
+        let searchHistory = JSON.parse(localStorage.getItem('eduav-search') || '[]');
+        let userProgress = JSON.parse(localStorage.getItem('eduav-progress') || '{}');
+        
+        // Dados simulados
+        const courses = [
+            {
+                id: 1,
+                title: "React Native Fundamentals",
+                instructor: "Prof. João Silva",
+                duration: "8 horas",
+                level: "Iniciante",
+                rating: 4.8,
+                reviews: 523,
+                progress: 65,
+                lessons: [
+                    { id: 1, title: "Introdução ao React Native", duration: "45min", completed: true },
+                    { id: 2, title: "Componentes e Props", duration: "60min", completed: true },
+                    { id: 3, title: "Navegação entre Telas", duration: "75min", completed: false }
+                ]
+            },
+            {
+                id: 2,
+                title: "Navegação Avançada",
+                instructor: "Prof. Maria Santos",
+                duration: "6 horas",
+                level: "Intermediário",
+                rating: 4.9,
+                reviews: 312,
+                progress: 30,
+                lessons: [
+                    { id: 4, title: "Stack Navigation", duration: "50min", completed: true },
+                    { id: 5, title: "Tab Navigation", duration: "45min", completed: false },
+                    { id: 6, title: "Drawer Navigation", duration: "55min", completed: false }
+                ]
+            },
+            {
+                id: 3,
+                title: "UI/UX Design Mobile",
+                instructor: "Prof. Carlos Lima",
+                duration: "10 horas",
+                level: "Avançado",
+                rating: 4.7,
+                reviews: 189,
+                progress: 0,
+                lessons: [
+                    { id: 7, title: "Princípios de Design", duration: "90min", completed: false },
+                    { id: 8, title: "Styling Components", duration: "80min", completed: false },
+                    { id: 9, title: "Animações", duration: "100min", completed: false }
+                ]
+            }
+        ];
+        
+        // Funções de navegação
+        function navigateTo(screen, params = {}) {
+            if (screen !== currentScreen) {
+                showLoading();
+                setTimeout(() => {
+                    navigationStack.push(screen);
+                    currentScreen = screen;
+                    updateScreen(params);
+                    updateTabBar();
+                    updateHeader();
+                    hideLoading();
+                    showNotification(`Navegou para ${getScreenTitle(screen)}`);
+                }, 300);
+            }
+        }
+        
+        function goBack() {
+            if (navigationStack.length > 1) {
+                showLoading();
+                setTimeout(() => {
+                    navigationStack.pop();
+                    currentScreen = navigationStack[navigationStack.length - 1];
+                    updateScreen();
+                    updateTabBar();
+                    updateHeader();
+                    hideLoading();
+                }, 300);
+            }
+        }
+        
+        function getScreenTitle(screen) {
+            const titles = {
+                'home': 'Início',
+                'courses': 'Cursos',
+                'course-detail': 'Detalhes do Curso',
+                'lesson': 'Aula',
+                'search': 'Buscar',
+                'profile': 'Perfil',
+                'favorites': 'Favoritos',
+                'settings': 'Configurações',
+                'about': 'Sobre'
+            };
+            return titles[screen] || screen;
+        }
+        
+        function updateHeader() {
+            const headerTitle = document.getElementById('headerTitle');
+            const backBtn = document.getElementById('backBtn');
+            const menuBtn = document.getElementById('menuBtn');
+            
+            headerTitle.textContent = getScreenTitle(currentScreen);
+            
+            if (navigationStack.length > 1) {
+                backBtn.style.display = 'block';
+                menuBtn.style.display = 'none';
+            } else {
+                backBtn.style.display = 'none';
+                menuBtn.style.display = 'block';
+            }
+        }
+        
+        function updateScreen(params = {}) {
+            const content = document.getElementById('screenContent');
+            
+            const screens = {
+                home: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 20px; color: #1f2937;">🏠 Bem-vindo ao EduNav!</h2>
+                    <p style="color: #6b7280; margin-bottom: 30px;">Uma plataforma educacional demonstrando navegação React Native</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">150+</span>
+                            <div style="font-size: 12px; color: #6b7280;">Cursos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">5.2k</span>
+                            <div style="font-size: 12px; color: #6b7280;">Alunos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">4.8★</span>
+                            <div style="font-size: 12px; color: #6b7280;">Avaliação</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 30px 0 20px; color: #1f2937;">🧭 Tipos de Navegação:</h3>
+                    
+                    <div class="card" onclick="navigateTo('courses')">
+                        <h4 style="color: #6366f1; margin-bottom: 8px;">📱 Tab Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Navegação principal por abas na parte inferior</p>
+                    </div>
+                    
+                    <div class="card" onclick="navigateTo('course-detail', {courseId: 1})">
+                        <h4 style="color: #10b981; margin-bottom: 8px;">📚 Stack Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Navegação hierárquica entre telas</p>
+                    </div>
+                    
+                    <div class="card" onclick="toggleDrawer()">
+                        <h4 style="color: #f59e0b; margin-bottom: 8px;">☰ Drawer Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Menu lateral deslizante</p>
+                    </div>
+                `,
+                
+                courses: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 20px; color: #1f2937;">📚 Cursos Disponíveis</h2>
+                    <p style="color: #6b7280; margin-bottom: 30px;">Stack Navigation - Lista hierárquica</p>
+                    
+                    ${courses.map(course => `
+                        <div class="card" onclick="navigateTo('course-detail', {courseId: ${course.id}})">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <h3 style="color: #1f2937; flex: 1;">${course.title}</h3>
+                                <button class="heart-btn ${favorites.includes(course.id) ? 'favorited' : ''}" onclick="event.stopPropagation(); toggleFavorite(${course.id})">
+                                    ${favorites.includes(course.id) ? '❤️' : '🤍'}
+                                </button>
+                            </div>
+                            <p style="color: #6b7280; margin-bottom: 15px;">👨‍🏫 ${course.instructor}</p>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                <span style="color: #6b7280; font-size: 12px;">⏱️ ${course.duration}</span>
+                                <span style="color: ${course.level === 'Iniciante' ? '#10b981' : course.level === 'Intermediário' ? '#f59e0b' : '#ef4444'}; font-size: 12px;">
+                                    ${course.level === 'Iniciante' ? '✅' : course.level === 'Intermediário' ? '⚠️' : '🔥'} ${course.level}
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: #6b7280; font-size: 12px;">⭐ ${course.rating} (${course.reviews} avaliações)</span>
+                                <span style="color: #6366f1; font-size: 12px; font-weight: 600;">${course.progress}% concluído</span>
+                            </div>
+                            <div class="progress-bar" style="margin-top: 10px;">
+                                <div class="progress-fill" style="width: ${course.progress}%"></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `,
+                
+                'course-detail': `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    ${(() => {
+                        const courseId = params.courseId || 1;
+                        const course = courses.find(c => c.id == courseId);
+                        if (!course) return '<p>Curso não encontrado</p>';
+                        
+                        return `
+                            <h2 style="margin-bottom: 20px; color: #1f2937;">📖 ${course.title}</h2>
+                            
+                            <div class="card" style="background: #f8fafc; cursor: default;">
+                                <p><strong>👨‍🏫 Instrutor:</strong> ${course.instructor}</p>
+                                <p><strong>⏱️ Duração:</strong> ${course.duration}</p>
+                                <p><strong>📊 Nível:</strong> ${course.level}</p>
+                                <p><strong>⭐ Avaliação:</strong> ${course.rating}/5 (${course.reviews} avaliações)</p>
+                            </div>
+                            
+                            <p style="margin: 20px 0;"><strong>📋 Descrição:</strong></p>
+                            <p style="color: #6b7280; margin-bottom: 30px;">Este curso abrange todos os conceitos fundamentais do React Native, incluindo componentes, estado, props e navegação entre telas.</p>
+                            
+                            <h4 style="margin-bottom: 20px; color: #1f2937;">📚 Aulas do Curso:</h4>
+                            
+                            ${course.lessons.map((lesson, index) => `
+                                <div class="lesson-item" onclick="navigateTo('lesson', {lessonId: ${lesson.id}, courseId: ${course.id}})">
+                                    <div>
+                                        <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                            <span style="margin-right: 10px;">${lesson.completed ? '✅' : '⏳'}</span>
+                                            <strong>${index + 1}. ${lesson.title}</strong>
+                                        </div>
+                                        <div style="color: #6b7280; font-size: 12px;">
+                                            ${lesson.completed ? 'Concluída' : 'Não iniciada'}
+                                        </div>
+                                    </div>
+                                    <span style="color: #6b7280; font-size: 12px;">${lesson.duration}</span>
+                                </div>
+                            `).join('')}
+                            
+                            <div style="background: #eff6ff; padding: 20px; border-radius: 12px; margin-top: 30px; border-left: 4px solid #6366f1;">
+                                <h4 style="color: #6366f1; margin-bottom: 10px;">📈 Seu Progresso:</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${course.progress}%"></div>
+                                </div>
+                                <p style="font-size: 14px; color: #6b7280; margin-top: 10px;">${course.progress}% concluído - Continue estudando!</p>
+                            </div>
+                        `;
+                    })()}
+                `,
+                
+                lesson: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    ${(() => {
+                        const lessonId = params.lessonId || 1;
+                        const courseId = params.courseId || 1;
+                        const course = courses.find(c => c.id == courseId);
+                        const lesson = course?.lessons.find(l => l.id == lessonId);
+                        
+                        if (!lesson) return '<p>Aula não encontrada</p>';
+                        
+                        return `
+                            <h2 style="margin-bottom: 20px; color: #1f2937;">🎥 ${lesson.title}</h2>
+                            
+                            <div class="video-placeholder">
+                                <div class="play-btn" onclick="playVideo()">▶️</div>
+                                <p style="font-size: 18px; margin-bottom: 10px;">Vídeo da Aula (${lesson.duration})</p>
+                                <div style="font-size: 14px; opacity: 0.8;">
+                                    Stack Navigation em ação!
+                                </div>
+                            </div>
+                            
+                            <div class="card" style="background: #f8fafc; cursor: default;">
+                                <h4 style="margin-bottom: 15px; color: #1f2937;">📝 Nesta aula você aprenderá:</h4>
+                                <ul style="margin: 10px 0; padding-left: 20px; color: #6b7280;">
+                                    <li>O que é React Native e suas vantagens</li>
+                                    <li>Configuração do ambiente de desenvolvimento</li>
+                                    <li>Criação do seu primeiro projeto</li>
+                                    <li>Estrutura de arquivos e pastas</li>
+                                    <li>Componentes básicos: View, Text, Button</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="card">
+                                <h4 style="margin-bottom: 15px; color: #1f2937;">📈 Seu Progresso na Aula:</h4>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 65%"></div>
+                                </div>
+                                <p style="font-size: 14px; color: #6b7280; margin-top: 10px;">65% concluído - Continue assistindo!</p>
+                                
+                                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                                    <button onclick="markCompleted(${lessonId})" style="flex: 1; padding: 12px; background: #10b981; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                        ✅ Marcar como Concluída
+                                    </button>
+                                    <button onclick="addToFavorites(${courseId})" style="flex: 1; padding: 12px; background: #6366f1; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                        ⭐ Adicionar aos Favoritos
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    })()}
+                `,
+                
+                search: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 20px; color: #1f2937;">🔍 Buscar Conteúdo</h2>
+                    
+                    <div class="search-container">
+                        <input type="text" placeholder="Digite o que você está procurando..." class="search-input" id="searchInput" onkeyup="performSearch(this.value)">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                    
+                    <div id="searchResults">
+                        <h4 style="margin-bottom: 20px; color: #1f2937;">🔥 Buscas Populares:</h4>
+                        
+                        ${courses.map(course => `
+                            <div class="card" onclick="navigateTo('course-detail', {courseId: ${course.id}})">
+                                <h4 style="color: #6366f1; margin-bottom: 8px;">${course.title}</h4>
+                                <p style="color: #6b7280; font-size: 14px; margin-bottom: 10px;">👨‍🏫 ${course.instructor}</p>
+                                <p style="color: #6b7280; font-size: 14px;">${course.level} • ⭐ ${course.rating}</p>
+                            </div>
+                        `).join('')}
+                        
+                        <div class="card" style="background: #eff6ff; border-left: 4px solid #6366f1; cursor: default;">
+                            <h4 style="color: #6366f1; margin-bottom: 10px;">💡 Dica:</h4>
+                            <p style="font-size: 14px; color: #6b7280;">Use palavras-chave como "navegação", "componentes" ou "styling" para encontrar cursos específicos.</p>
+                        </div>
+                    </div>
+                `,
+                
+                profile: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 30px; color: #1f2937;">👤 Perfil do Usuário</h2>
+                    
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div class="avatar">👨‍💻</div>
+                        <h3 style="margin-bottom: 5px; color: #1f2937;">Daniel (Krassoo)</h3>
+                        <p style="color: #6b7280;">Desenvolvedor React Native</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">12</span>
+                            <div style="font-size: 12px; color: #6b7280;">Cursos Concluídos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">156h</span>
+                            <div style="font-size: 12px; color: #6b7280;">Horas de Estudo</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">4.9★</span>
+                            <div style="font-size: 12px; color: #6b7280;">Média de Avaliações</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin: 30px 0 20px; color: #1f2937;">🏆 Conquistas Recentes:</h4>
+                    
+                    <div class="card">
+                        <h4 style="color: #f59e0b; margin-bottom: 8px;">🥇 Expert em Navegação</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Completou todos os cursos de navegação React Native</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="color: #10b981; margin-bottom: 8px;">📱 Desenvolvedor Mobile</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Criou seu primeiro app React Native</p>
+                    </div>
+                    
+                    <div class="card" style="background: #f0fdf4; border-left: 4px solid #10b981;">
+                        <h4 style="color: #10b981; margin-bottom: 15px;">🎯 Próximo Objetivo:</h4>
+                        <p style="font-size: 14px; color: #6b7280; margin-bottom: 15px;">Completar o curso "Animações Avançadas"</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 30%"></div>
+                        </div>
+                        <p style="font-size: 12px; color: #6b7280; margin-top: 10px;">30% concluído</p>
+                    </div>
+                `,
+                
+                favorites: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 20px; color: #1f2937;">⭐ Cursos Favoritos</h2>
+                    <p style="color: #6b7280; margin-bottom: 30px;">Drawer Navigation - Seus cursos salvos</p>
+                    
+                    ${favorites.length === 0 ? `
+                        <div class="card" style="text-align: center; padding: 40px;">
+                            <div style="font-size: 48px; margin-bottom: 20px;">⭐</div>
+                            <h3 style="color: #6b7280; margin-bottom: 10px;">Nenhum favorito ainda</h3>
+                            <p style="color: #6b7280; font-size: 14px;">Toque no ❤️ em qualquer curso para adicioná-lo aos favoritos!</p>
+                        </div>
+                    ` : favorites.map(favId => {
+                        const course = courses.find(c => c.id === favId);
+                        if (!course) return '';
+                        
+                        return `
+                            <div class="card" onclick="navigateTo('course-detail', {courseId: ${course.id}})">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                    <div style="flex: 1;">
+                                        <h4 style="color: #1f2937; margin-bottom: 8px;">${course.title}</h4>
+                                        <p style="color: #6b7280; font-size: 12px;">Adicionado aos favoritos</p>
+                                    </div>
+                                    <button class="heart-btn favorited" onclick="event.stopPropagation(); toggleFavorite(${course.id})">❤️</button>
+                                </div>
+                                <p style="color: #6b7280; font-size: 14px;">👨‍🏫 ${course.instructor}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                    
+                    <div class="card" style="background: #fef3c7; border-left: 4px solid #f59e0b; cursor: default;">
+                        <h4 style="color: #f59e0b; margin-bottom: 10px;">💡 Dica:</h4>
+                        <p style="font-size: 14px; color: #6b7280;">Toque no ❤️ em qualquer curso para adicioná-lo aos favoritos!</p>
+                    </div>
+                `,
+                
+                settings: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 30px; color: #1f2937;">⚙️ Configurações</h2>
+                    
+                    <div class="card">
+                        <h4 style="margin-bottom: 20px; color: #1f2937;">📱 Configurações do App:</h4>
+                        
+                        <div class="setting-item">
+                            <span>🔔 Notificações</span>
+                            <label class="switch">
+                                <input type="checkbox" checked onchange="toggleSetting('notifications', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <span>🌙 Modo Escuro</span>
+                            <label class="switch">
+                                <input type="checkbox" onchange="toggleSetting('darkMode', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <span>📱 Download Automático</span>
+                            <label class="switch">
+                                <input type="checkbox" checked onchange="toggleSetting('autoDownload', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item">
+                            <span>🔊 Som dos Vídeos</span>
+                            <label class="switch">
+                                <input type="checkbox" checked onchange="toggleSetting('videoSound', this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="margin-bottom: 20px; color: #1f2937;">🌐 Configurações de Conta:</h4>
+                        
+                        <div style="padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+                            <strong>📧 Email:</strong> daniwahbakrasil@gmail.com
+                        </div>
+                        <div style="padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+                            <strong>🌍 Idioma:</strong> Português (Brasil)
+                        </div>
+                        <div style="padding: 15px 0;">
+                            <strong>⏰ Fuso Horário:</strong> GMT-3 (Brasília)
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="background: #fef2f2; border-left: 4px solid #ef4444;">
+                        <h4 style="color: #ef4444; margin-bottom: 10px;">🚨 Zona de Perigo:</h4>
+                        <button onclick="clearData()" style="width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                            🗑️ Limpar Todos os Dados
+                        </button>
+                    </div>
+                `,
+                
+                about: `
+                    <div class="breadcrumb">📍 ${navigationStack.map(s => getScreenTitle(s)).join(' → ')}</div>
+                    
+                    <h2 style="margin-bottom: 30px; color: #1f2937;">ℹ️ Sobre o EduNav</h2>
+                    
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">🎓</div>
+                        <h3 style="margin-bottom: 10px; color: #1f2937;">EduNav</h3>
+                        <p style="color: #6b7280;">React Native Navigation Demo</p>
+                    </div>
+                    
+                    <div class="card" style="background: #f8fafc;">
+                        <p style="margin-bottom: 10px;"><strong>📱 Versão:</strong> 1.0.0</p>
+                        <p style="margin-bottom: 10px;"><strong>👨‍💻 Desenvolvido por:</strong> Daniel (Krassoo)</p>
+                        <p style="margin-bottom: 10px;"><strong>⚛️ Tecnologia:</strong> React Native 0.72.6</p>
+                        <p><strong>🎯 Objetivo:</strong> Demonstrar navegação mobile</p>
+                    </div>
+                    
+                    <h4 style="margin: 30px 0 20px; color: #1f2937;">✨ Recursos Implementados:</h4>
+                    
+                    <div class="card">
+                        <h4 style="color: #6366f1; margin-bottom: 8px;">✅ Tab Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Navegação por abas na parte inferior</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="color: #10b981; margin-bottom: 8px;">✅ Stack Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Navegação hierárquica entre telas</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="color: #f59e0b; margin-bottom: 8px;">✅ Drawer Navigation</h4>
+                        <p style="color: #6b7280; font-size: 14px;">Menu lateral deslizante</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4 style="color: #ef4444; margin-bottom: 8px;">✅ Componentes Obrigatórios</h4>
+                        <p style="color: #6b7280; font-size: 14px;">View, Text, Button, StyleSheet, etc.</p>
+                    </div>
+                    
+                    <div class="card" style="background: #eff6ff; border-left: 4px solid #6366f1; text-align: center;">
+                        <p style="margin-bottom: 10px;"><strong>🚀 GitHub:</strong></p>
+                        <p style="font-size: 14px; color: #6366f1; font-weight: 600;">github.com/Krassoo/EduNav</p>
+                    </div>
+                `
+            };
+            
+            content.innerHTML = screens[currentScreen] || screens.home;
+            content.scrollTop = 0;
+        }
+        
+        function updateTabBar() {
+            const tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                const tabScreen = tab.dataset.screen;
+                if ((tabScreen === currentScreen) || 
+                    (currentScreen === 'home' && tabScreen === 'home') ||
+                    (['courses', 'course-detail', 'lesson'].includes(currentScreen) && tabScreen === 'courses') ||
+                    (currentScreen === 'search' && tabScreen === 'search') ||
+                    (currentScreen === 'profile' && tabScreen === 'profile')) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        // Funções do Drawer
+        function toggleDrawer() {
+            const overlay = document.getElementById('drawerOverlay');
+            const menu = document.getElementById('drawerMenu');
+            
+            if (overlay.style.display === 'block') {
+                closeDrawer();
+            } else {
+                overlay.style.display = 'block';
+                setTimeout(() => menu.classList.add('open'), 10);
+                showNotification('Menu lateral aberto');
+            }
+        }
+        
+        function closeDrawer() {
+            const overlay = document.getElementById('drawerOverlay');
+            const menu = document.getElementById('drawerMenu');
+            
+            menu.classList.remove('open');
+            setTimeout(() => overlay.style.display = 'none', 300);
+        }
+        
+        // Funcionalidades interativas
+        function toggleFavorite(courseId) {
+            const index = favorites.indexOf(courseId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showNotification('Removido dos favoritos');
+            } else {
+                favorites.push(courseId);
+                showNotification('Adicionado aos favoritos');
+            }
+            localStorage.setItem('eduav-favorites', JSON.stringify(favorites));
+            updateScreen();
+        }
+        
+        function performSearch(query) {
+            if (query.length < 2) return;
+            
+            // Simula busca
+            showNotification(`Buscando por: "${query}"`);
+            
+            // Adiciona ao histórico
+            if (!searchHistory.includes(query)) {
+                searchHistory.unshift(query);
+                searchHistory = searchHistory.slice(0, 10);
+                localStorage.setItem('eduav-search', JSON.stringify(searchHistory));
+            }
+        }
+        
+        function playVideo() {
+            showNotification('🎥 Reproduzindo vídeo...');
+            // Simula reprodução de vídeo
+        }
+        
+        function markCompleted(lessonId) {
+            showNotification('✅ Aula marcada como concluída!');
+            // Atualiza progresso
+        }
+        
+        function addToFavorites(courseId) {
+            toggleFavorite(courseId);
+        }
+        
+        function toggleSetting(setting, value) {
+            showNotification(`${setting} ${value ? 'ativado' : 'desativado'}`);
+        }
+        
+        function clearData() {
+            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+                localStorage.clear();
+                favorites = [];
+                searchHistory = [];
+                userProgress = {};
+                showNotification('Dados limpos com sucesso!');
+                updateScreen();
+            }
+        }
+        
+        // Função de notificação
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+        
+        // Loading
+        function showLoading() {
+            const content = document.getElementById('screenContent');
+            content.innerHTML = `
+                <div class="loading" style="display: block;">
+                    <div class="spinner"></div>
+                    <p>Carregando...</p>
+                </div>
+            `;
+        }
+        
+        function hideLoading() {
+            // O conteúdo será substituído pela função updateScreen
+        }
+        
+        // Atualiza o relógio
+        function updateTime() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('statusTime').textContent = time;
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScreen();
+            updateTabBar();
+            updateHeader();
+            updateTime();
+            setInterval(updateTime, 60000);
+            
+            showNotification('🎓 Bem-vindo ao EduNav!');
+        });
+        
+        // Easter eggs
+        let clickCount = 0;
+        document.addEventListener('click', function() {
+            clickCount++;
+            if (clickCount === 50) {
+                showNotification('🎉 Você descobriu um easter egg! Usuário ativo!');
+            }
+        });
+    </script>
+</body>
+</html>

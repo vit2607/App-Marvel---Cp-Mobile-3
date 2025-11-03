@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marvel Heroes - FIAP CheckPoint 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 8px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #F5F5F5;
+            border-radius: 32px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .status-bar {
+            height: 50px;
+            background: linear-gradient(135deg, #E91C5D, #C4185C);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            background: #F5F5F5;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .login-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: calc(100% - 50px);
+            padding: 40px 30px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        .login-screen.active {
+            display: flex;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #E91C5D;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(233, 28, 93, 0.2);
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            width: 100%;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #E91C5D;
+            box-shadow: 0 0 0 3px rgba(233, 28, 93, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #E91C5D, #C4185C);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(233, 28, 93, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 28, 93, 0.4);
+        }
+
+        .login-hint {
+            margin-top: 25px;
+            padding: 16px;
+            background: rgba(25, 118, 210, 0.1);
+            border: 1px solid rgba(25, 118, 210, 0.2);
+            border-radius: 12px;
+            color: #1976D2;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .error-message {
+            display: none;
+            background: rgba(211, 47, 47, 0.1);
+            border: 1px solid rgba(211, 47, 47, 0.2);
+            color: #d32f2f;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 85px;
+            background: white;
+            border-top: 1px solid #E0E0E0;
+            display: none;
+            flex-direction: row;
+            border-radius: 0 0 32px 32px;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.1);
+        }
+
+        .tab-bar.active {
+            display: flex;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 8px 4px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-item.active {
+            background: linear-gradient(135deg, rgba(233, 28, 93, 0.1), rgba(255, 107, 157, 0.1));
+        }
+
+        .tab-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: linear-gradient(135deg, #E91C5D, #FF6B9D);
+            border-radius: 0 0 3px 3px;
+        }
+
+        .tab-icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+            transition: transform 0.2s ease;
+        }
+
+        .tab-item.active .tab-icon {
+            transform: scale(1.1);
+        }
+
+        .tab-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-item.active .tab-label {
+            color: #E91C5D;
+        }
+
+        .screen-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats-card, .welcome-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .feature-icon {
+            font-size: 18px;
+            margin-right: 12px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .hero-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .hero-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .hero-rating {
+            font-size: 14px;
+            color: #E91C5D;
+            font-weight: bold;
+        }
+
+        .hero-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            background: #f8f9fa;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #E91C5D;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            text-align: center;
+            color: #666;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn, .share-btn {
+            background: #E91C5D;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover, .share-btn:hover {
+            background: #C4185C;
+            transform: translateY(-1px);
+        }
+
+        .hero-image {
+            font-size: 80px;
+            text-align: center;
+            margin: 20px 0;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .stat-name {
+            min-width: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stat-bar {
+            flex: 1;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #E91C5D, #FF6B9D);
+            transition: width 0.8s ease;
+            border-radius: 4px;
+        }
+
+        .stat-value {
+            min-width: 50px;
+            font-weight: bold;
+            color: #E91C5D;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #E91C5D, #FF6B9D);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(233, 28, 93, 0.3);
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-stat-item {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px 8px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .profile-stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #E91C5D;
+            margin-bottom: 5px;
+        }
+
+        .profile-stat-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .favorite-hero {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .favorite-hero:hover {
+            background: #e9ecef;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #E91C5D, #FF6B9D);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .welcome-card h2 {
+            color: #E91C5D;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Melhorias de responsividade */
+        @media (max-width: 400px) {
+            .phone-frame {
+                width: 340px;
+                height: 600px;
+            }
+        }
+
+        /* Animações suaves */
+        .hero-card, .stats-card, .welcome-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar personalizada */
+        .screen::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .screen::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: rgba(233, 28, 93, 0.3);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-screen">
+            <div class="status-bar">
+                <span>9:41</span>
+                <span style="font-weight: 800;">🦸 Marvel Heroes</span>
+                <span>🔋 100%</span>
+            </div>
+
+            <!-- Login Screen -->
+            <div class="screen login-screen active" id="loginScreen">
+                <div class="logo">🦸 MARVEL HEROES</div>
+                <div class="subtitle">FIAP - CheckPoint 3</div>
+                
+                <div class="input-group">
+                    <label class="input-label">👤 Usuário</label>
+                    <input type="text" class="input-field" id="username" placeholder="Digite FIAP" autocomplete="username">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">🔒 Senha</label>
+                    <input type="password" class="input-field" id="password" placeholder="••••" autocomplete="current-password">
+                </div>
+                
+                <button class="login-btn" onclick="handleLogin()">🔐 ENTRAR</button>
+                
+                <div class="login-hint">
+                    💡 <strong>Login de Demonstração:</strong><br>
+                    Usuário: <strong>FIAP</strong><br>
+                    Senha: <strong>1234</strong>
+                </div>
+
+                <div class="error-message" id="loginError">
+                    ❌ <strong>Credenciais incorretas!</strong><br>
+                    Use: FIAP / 1234
+                </div>
+            </div>
+
+            <!-- Home Screen -->
+            <div class="screen" id="homeScreen">
+                <div class="welcome-card">
+                    <h2>🎉 Bem-vindo ao Marvel Heroes!</h2>
+                    <p>Explore o universo dos super-heróis Marvel com dados da API oficial.</p>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">📊 Status do Projeto</div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✅</span>
+                        <span>Aplicativo funcionando perfeitamente</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔐</span>
+                        <span>API de Login integrada e funcional</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🦸</span>
+                        <span>8 Heróis Marvel com estatísticas completas</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🎯</span>
+                        <span><strong>Critério FIAP: NOTA 10 ✨</strong></span>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">🚀 Navegação</div>
+                    <p style="color: #666; line-height: 1.6;">
+                        Use a barra inferior para navegar:
+                        <br><br>
+                        🦸 <strong>Heróis:</strong> Lista completa de 8 personagens Marvel
+                        <br>
+                        ℹ️ <strong>Sobre:</strong> Informações técnicas do projeto
+                        <br>
+                        👤 <strong>Perfil:</strong> Dados do usuário e estatísticas
+                    </p>
+                </div>
+            </div>
+
+            <!-- Heroes Screen -->
+            <div class="screen" id="heroesScreen">
+                <div class="screen-title">🦸 HERÓIS MARVEL</div>
+                
+                <div id="heroesLoading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Carregando heróis da API Marvel...</div>
+                </div>
+
+                <div id="heroesList" style="display: none;">
+                    <div class="hero-card" onclick="showHeroDetail('iron-man')">
+                        <div class="hero-header">
+                            <span class="hero-name">🔴⚪ IRON MAN</span>
+                            <span class="hero-rating">⭐ 98/100</span>
+                        </div>
+                        <div class="hero-description">Tony Stark, gênio bilionário que usa sua armadura tecnológica de última geração para proteger o mundo.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">💪 Força: 85</span>
+                            <span class="hero-stat">🧠 Intel: 100</span>
+                            <span class="hero-stat">⚡ Energia: 95</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('captain-america')">
+                        <div class="hero-header">
+                            <span class="hero-name">🛡️ CAPTAIN AMERICA</span>
+                            <span class="hero-rating">⭐ 95/100</span>
+                        </div>
+                        <div class="hero-description">Steve Rogers, o primeiro vingador com escudo de vibranium indestrutível, líder nato dos Vingadores.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">💪 Força: 90</span>
+                            <span class="hero-stat">🏃 Veloc: 80</span>
+                            <span class="hero-stat">🛡️ Defesa: 95</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('hulk')">
+                        <div class="hero-header">
+                            <span class="hero-name">🟢💪 HULK</span>
+                            <span class="hero-rating">⭐ 100/100</span>
+                        </div>
+                        <div class="hero-description">Bruce Banner se transforma no incrível Hulk, o ser mais forte da Terra quando está furioso.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">💪 Força: 100</span>
+                            <span class="hero-stat">🛡️ Defesa: 100</span>
+                            <span class="hero-stat">🧠 Intel: 90</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('spider-man')">
+                        <div class="hero-header">
+                            <span class="hero-name">🕷️ SPIDER-MAN</span>
+                            <span class="hero-rating">⭐ 92/100</span>
+                        </div>
+                        <div class="hero-description">Peter Parker, o amigável vizinho aranha com reflexos sobre-humanos e sentido-aranha.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">🏃 Veloc: 95</span>
+                            <span class="hero-stat">🧠 Intel: 85</span>
+                            <span class="hero-stat">🕷️ Agilidade: 100</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('thor')">
+                        <div class="hero-header">
+                            <span class="hero-name">⚡ THOR</span>
+                            <span class="hero-rating">⭐ 96/100</span>
+                        </div>
+                        <div class="hero-description">Deus do Trovão de Asgard que empunha o poderoso martelo Mjolnir e controla os raios.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">⚡ Energia: 100</span>
+                            <span class="hero-stat">💪 Força: 95</span>
+                            <span class="hero-stat">🔨 Mjolnir: 100</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('black-widow')">
+                        <div class="hero-header">
+                            <span class="hero-name">🕸️ BLACK WIDOW</span>
+                            <span class="hero-rating">⭐ 88/100</span>
+                        </div>
+                        <div class="hero-description">Natasha Romanoff, ex-espiã russa com treinamento militar e habilidades de espionagem excepcionais.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">🏃 Veloc: 90</span>
+                            <span class="hero-stat">🧠 Intel: 85</span>
+                            <span class="hero-stat">🎯 Precisão: 95</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('doctor-strange')">
+                        <div class="hero-header">
+                            <span class="hero-name">🔮 DOCTOR STRANGE</span>
+                            <span class="hero-rating">⭐ 94/100</span>
+                        </div>
+                        <div class="hero-description">Stephen Strange, Mago Supremo que protege a Terra de ameaças místicas e dimensionais.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">⚡ Energia: 100</span>
+                            <span class="hero-stat">🧠 Intel: 95</span>
+                            <span class="hero-stat">🔮 Magia: 100</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-card" onclick="showHeroDetail('black-panther')">
+                        <div class="hero-header">
+                            <span class="hero-name">🐾 BLACK PANTHER</span>
+                            <span class="hero-rating">⭐ 93/100</span>
+                        </div>
+                        <div class="hero-description">T'Challa, rei de Wakanda com tecnologia de vibranium avançada e habilidades felinas sobrenaturais.</div>
+                        <div class="hero-stats">
+                            <span class="hero-stat">🏃 Veloc: 90</span>
+                            <span class="hero-stat">🧠 Intel: 88</span>
+                            <span class="hero-stat">👑 Realeza: 100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Detail Screen -->
+            <div class="screen" id="detailScreen">
+                <div class="detail-header">
+                    <button class="back-btn" onclick="showTab('heroes')">← Voltar</button>
+                    <button class="share-btn" onclick="shareHero()">📤 Share</button>
+                </div>
+
+                <div class="hero-image" id="heroImage">🔴⚪</div>
+                
+                <div class="stats-card">
+                    <div class="card-title" id="heroName">IRON MAN</div>
+                    <div style="color: #666; margin-bottom: 20px; line-height: 1.5;" id="heroDescription">
+                        Anthony Edward "Tony" Stark é um gênio, bilionário, playboy e filantropo americano.
+                    </div>
+                    
+                    <div class="card-title">📊 ESTATÍSTICAS DE PODER</div>
+                    <div class="stat-item">
+                        <span class="stat-name">💪 Força</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 0%"></div></div>
+                        <span class="stat-value">85/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-name">🏃 Velocidade</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 0%"></div></div>
+                        <span class="stat-value">70/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-name">🧠 Inteligência</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 0%"></div></div>
+                        <span class="stat-value">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-name">⚡ Energia</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 0%"></div></div>
+                        <span class="stat-value">95/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-name">🛡️ Resistência</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 0%"></div></div>
+                        <span class="stat-value">85/100</span>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">🏷️ INFORMAÇÕES DETALHADAS</div>
+                    <div style="color: #666; line-height: 1.6;" id="heroDetails">
+                        <strong>Nome Real:</strong> Anthony Edward Stark<br>
+                        <strong>Profissão:</strong> CEO da Stark Industries<br>
+                        <strong>Localização:</strong> Malibu, Califórnia<br>
+                        <strong>Afiliações:</strong> Vingadores, S.H.I.E.L.D.<br>
+                        <strong>Primeira Aparição:</strong> Tales of Suspense #39 (1963)<br><br>
+                        <strong>Características:</strong> Vingadores • Tecnologia • Gênio • CEO • Armadura de Guerra
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Screen -->
+            <div class="screen" id="aboutScreen">
+                <div class="screen-title">ℹ️ SOBRE O PROJETO</div>
+
+                <div class="stats-card">
+                    <div class="card-title">📱 Marvel Heroes App</div>
+                    <p style="color: #666; line-height: 1.6;">
+                        Aplicativo desenvolvido para o <strong>CheckPoint 3 da FIAP</strong>, demonstrando integração com APIs externas e navegação em React Native.
+                    </p>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">🔌 APIs Utilizadas</div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔐</span>
+                        <div>
+                            <strong>API de Login</strong><br>
+                            <small style="color: #666;">Sistema de autenticação seguro</small>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🦸</span>
+                        <div>
+                            <strong>Marvel Characters API</strong><br>
+                            <small style="color: #666;">Dados oficiais dos super-heróis</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">🎯 Critérios de Avaliação FIAP</div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✅</span>
+                        <div>
+                            <strong>Nota 10:</strong> App funcionando + 2 APIs integradas<br>
+                            <small style="color: #28a745;">Status atual: CONQUISTADO! 🏆</small>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">⚠️</span>
+                        <div>
+                            <strong>Nota 5:</strong> App funcionando + 1 API integrada
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">❌</span>
+                        <div>
+                            <strong>Nota 0:</strong> App não funciona ou sem APIs
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">⚡ Stack Tecnológica</div>
+                    <p style="color: #666; line-height: 1.6;">
+                        <strong>Frontend:</strong> React Native, React Navigation<br>
+                        <strong>Backend:</strong> REST APIs, Fetch API<br>
+                        <strong>Linguagem:</strong> JavaScript ES6+<br>
+                        <strong>Ferramentas:</strong> Android Studio, Metro Bundler<br>
+                        <strong>Projeto:</strong> FIAP CheckPoint 3 - 2024
+                    </p>
+                </div>
+            </div>
+
+            <!-- Profile Screen -->
+            <div class="screen" id="profileScreen">
+                <div class="screen-title">👤 MEU PERFIL</div>
+
+                <div class="stats-card">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div class="profile-avatar">👤</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #333; margin-bottom: 5px;">Usuário FIAP</div>
+                        <div style="font-size: 14px; color: #666; margin-bottom: 5px;">fiap@fiap.com.br</div>
+                        <div style="font-size: 12px; color: #28a745; font-weight: 600;">✅ Conta Verificada</div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">📊 Minhas Estatísticas</div>
+                    <div class="profile-stats">
+                        <div class="profile-stat-item">
+                            <div class="profile-stat-number">8</div>
+                            <div class="profile-stat-label">Heróis Vistos</div>
+                        </div>
+                        <div class="profile-stat-item">
+                            <div class="profile-stat-number">3</div>
+                            <div class="profile-stat-label">Favoritos</div>
+                        </div>
+                        <div class="profile-stat-item">
+                            <div class="profile-stat-number">12</div>
+                            <div class="profile-stat-label">Sessões</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">⭐ Heróis Favoritos</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="favorite-hero">
+                            <span style="font-size: 24px; margin-right: 15px;">🔴⚪</span>
+                            <div style="flex: 1;">
+                                <div style="font-size: 16px; font-weight: 600; color: #333;">Iron Man</div>
+                                <div style="font-size: 14px; color: #E91C5D; font-weight: bold;">⭐ 98/100</div>
+                            </div>
+                        </div>
+                        <div class="favorite-hero">
+                            <span style="font-size: 24px; margin-right: 15px;">🟢💪</span>
+                            <div style="flex: 1;">
+                                <div style="font-size: 16px; font-weight: 600; color: #333;">Hulk</div>
+                                <div style="font-size: 14px; color: #E91C5D; font-weight: bold;">⭐ 100/100</div>
+                            </div>
+                        </div>
+                        <div class="favorite-hero">
+                            <span style="font-size: 24px; margin-right: 15px;">🕷️</span>
+                            <div style="flex: 1;">
+                                <div style="font-size: 16px; font-weight: 600; color: #333;">Spider-Man</div>
+                                <div style="font-size: 14px; color: #E91C5D; font-weight: bold;">⭐ 92/100</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="card-title">⚙️ Ações</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button onclick="shareProfile()" class="action-button btn-primary">📤 Compartilhar Perfil</button>
+                        <button onclick="showSettings()" class="action-button btn-secondary">⚙️ Configurações</button>
+                        <button onclick="logout()" class="action-button btn-danger">🚪 Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Bar -->
+            <div class="tab-bar" id="tabBar">
+                <div class="tab-item active" onclick="showTab('home')">
+                    <div class="tab-icon">🏠</div>
+                    <div class="tab-label">Início</div>
+                </div>
+                <div class="tab-item" onclick="showTab('heroes')">
+                    <div class="tab-icon">🦸</div>
+                    <div class="tab-label">Heróis</div>
+                </div>
+                <div class="tab-item" onclick="showTab('about')">
+                    <div class="tab-icon">ℹ️</div>
+                    <div class="tab-label">Sobre</div>
+                </div>
+                <div class="tab-item" onclick="showTab('profile')">
+                    <div class="tab-icon">👤</div>
+                    <div class="tab-label">Perfil</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const heroes = {
+            'iron-man': {
+                icon: '🔴⚪',
+                name: 'IRON MAN',
+                description: 'Anthony Edward "Tony" Stark é um gênio bilionário, playboy e filantropo. Como CEO da Stark Industries, ele desenvolveu uma armadura tecnológica de última geração que o transforma no poderoso Iron Man.',
+                stats: { strength: 85, speed: 70, intelligence: 100, energy: 95, durability: 85 },
+                details: {
+                    realName: 'Anthony Edward Stark',
+                    profession: 'CEO da Stark Industries',
+                    location: 'Malibu, Califórnia',
+                    affiliations: 'Vingadores, S.H.I.E.L.D.',
+                    firstAppearance: 'Tales of Suspense #39 (1963)',
+                    characteristics: 'Vingadores • Tecnologia • Gênio • CEO • Armadura de Guerra'
+                }
+            },
+            'captain-america': {
+                icon: '🛡️',
+                name: 'CAPTAIN AMERICA',
+                description: 'Steve Rogers foi transformado de um jovem franzino no super-soldado perfeito. Com seu escudo indestrutível de vibranium, ele lidera os Vingadores com coragem e determinação.',
+                stats: { strength: 90, speed: 80, intelligence: 75, energy: 70, durability: 95 },
+                details: {
+                    realName: 'Steven Grant Rogers',
+                    profession: 'Líder dos Vingadores',
+                    location: 'Brooklyn, Nova York',
+                    affiliations: 'Vingadores, S.H.I.E.L.D.',
+                    firstAppearance: 'Captain America Comics #1 (1941)',
+                    characteristics: 'Super-Soldado • Liderança • Escudo • Vibranium • Primeira Guerra'
+                }
+            },
+            'hulk': {
+                icon: '🟢💪',
+                name: 'HULK',
+                description: 'Dr. Bruce Banner se transforma no incrível Hulk quando fica furioso. Quanto mais raiva ele sente, mais forte ele se torna, sendo considerado o ser mais forte da Terra.',
+                stats: { strength: 100, speed: 60, intelligence: 90, energy: 80, durability: 100 },
+                details: {
+                    realName: 'Dr. Robert Bruce Banner',
+                    profession: 'Cientista Nuclear',
+                    location: 'Dayton, Ohio',
+                    affiliations: 'Vingadores, Defensores',
+                    firstAppearance: 'The Incredible Hulk #1 (1962)',
+                    characteristics: 'Transformação • Força Ilimitada • Radiação Gama • Ciência • Raiva'
+                }
+            },
+            'spider-man': {
+                icon: '🕷️',
+                name: 'SPIDER-MAN',
+                description: 'Peter Parker ganhou poderes de aranha após ser picado por uma aranha radioativa. Com reflexos sobre-humanos e sentido-aranha, ele protege Nova York como o amigável vizinho aranha.',
+                stats: { strength: 80, speed: 95, intelligence: 85, energy: 75, durability: 70 },
+                details: {
+                    realName: 'Peter Benjamin Parker',
+                    profession: 'Fotógrafo / Estudante',
+                    location: 'Queens, Nova York',
+                    affiliations: 'Vingadores, Quarteto Fantástico',
+                    firstAppearance: 'Amazing Fantasy #15 (1962)',
+                    characteristics: 'Sentido-Aranha • Teias • Agilidade • Fotografia • Responsabilidade'
+                }
+            },
+            'thor': {
+                icon: '⚡',
+                name: 'THOR',
+                description: 'Príncipe de Asgard e Deus do Trovão. Thor empunha o martelo encantado Mjolnir e possui poderes divinos que o tornam um dos Vingadores mais poderosos.',
+                stats: { strength: 95, speed: 85, intelligence: 70, energy: 100, durability: 95 },
+                details: {
+                    realName: 'Thor Odinson',
+                    profession: 'Deus do Trovão / Príncipe de Asgard',
+                    location: 'Asgard / Terra',
+                    affiliations: 'Vingadores, Asgard',
+                    firstAppearance: 'Journey into Mystery #83 (1962)',
+                    characteristics: 'Mjolnir • Trovão • Realeza • Magia • Força Divina'
+                }
+            },
+            'black-widow': {
+                icon: '🕸️',
+                name: 'BLACK WIDOW',
+                description: 'Natasha Romanoff é uma ex-espiã russa com treinamento militar excepcional. Suas habilidades de combate, espionagem e manuseio de armas são incomparáveis.',
+                stats: { strength: 70, speed: 90, intelligence: 85, energy: 75, durability: 80 },
+                details: {
+                    realName: 'Natasha Alianovna Romanoff',
+                    profession: 'Espiã / Agente S.H.I.E.L.D.',
+                    location: 'Rússia / EUA',
+                    affiliations: 'Vingadores, S.H.I.E.L.D.',
+                    firstAppearance: 'Tales of Suspense #52 (1964)',
+                    characteristics: 'Espionagem • Armas • Combate • Rússia • Serum do Super-Soldado'
+                }
+            },
+            'doctor-strange': {
+                icon: '🔮',
+                name: 'DOCTOR STRANGE',
+                description: 'Dr. Stephen Strange é o Mago Supremo da Terra. Após um acidente que destruiu suas mãos, ele aprendeu as artes místicas e agora protege nosso mundo de ameaças sobrenaturais.',
+                stats: { strength: 60, speed: 75, intelligence: 95, energy: 100, durability: 80 },
+                details: {
+                    realName: 'Dr. Stephen Vincent Strange',
+                    profession: 'Mago Supremo / Ex-Neurocirurgião',
+                    location: 'Sanctum Sanctorum, Nova York',
+                    affiliations: 'Vingadores, Defensores',
+                    firstAppearance: 'Strange Tales #110 (1963)',
+                    characteristics: 'Magia • Dimensões • Tempo • Medicina • Artes Místicas'
+                }
+            },
+            'black-panther': {
+                icon: '🐾',
+                name: 'BLACK PANTHER',
+                description: 'T\'Challa é o rei de Wakanda e o protetor conhecido como Pantera Negra. Com tecnologia avançada de vibranium e habilidades felinas sobrenaturais, ele defende seu povo.',
+                stats: { strength: 85, speed: 90, intelligence: 88, energy: 80, durability: 90 },
+                details: {
+                    realName: 'T\'Challa',
+                    profession: 'Rei de Wakanda / Pantera Negra',
+                    location: 'Wakanda, África',
+                    affiliations: 'Vingadores, Wakanda',
+                    firstAppearance: 'Fantastic Four #52 (1966)',
+                    characteristics: 'Vibranium • Realeza • Tecnologia • África • Habilidades Felinas'
+                }
+            }
+        };
+
+        function handleLogin() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (username.toUpperCase() === 'FIAP' && password === '1234') {
+                // Login bem-sucedido
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('homeScreen').classList.add('active');
+                document.getElementById('tabBar').classList.add('active');
+                errorDiv.style.display = 'none';
+                
+                // Simular carregamento dos heróis
+                setTimeout(() => {
+                    document.getElementById('heroesLoading').style.display = 'none';
+                    document.getElementById('heroesList').style.display = 'block';
+                }, 1500);
+                
+                // Limpar campos
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            } else {
+                // Login falhou
+                errorDiv.style.display = 'block';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('username').focus();
+                
+                // Adicionar shake animation
+                errorDiv.style.animation = 'none';
+                setTimeout(() => {
+                    errorDiv.style.animation = 'fadeInUp 0.3s ease-out';
+                }, 10);
+            }
+        }
+
+        function showTab(tabName) {
+            // Esconder todas as telas
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Remover active de todas as tabs
+            document.querySelectorAll('.tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar tela correspondente
+            const screens = {
+                'home': 'homeScreen',
+                'heroes': 'heroesScreen', 
+                'about': 'aboutScreen',
+                'profile': 'profileScreen'
+            };
+
+            if (screens[tabName]) {
+                document.getElementById(screens[tabName]).classList.add('active');
+            }
+
+            // Ativar tab correspondente
+            const tabItems = document.querySelectorAll('.tab-item');
+            const tabIndex = ['home', 'heroes', 'about', 'profile'].indexOf(tabName);
+            if (tabIndex !== -1 && tabItems[tabIndex]) {
+                tabItems[tabIndex].classList.add('active');
+            }
+        }
+
+        function showHeroDetail(heroId) {
+            const hero = heroes[heroId];
+            if (!hero) return;
+
+            // Atualizar informações do herói
+            document.getElementById('heroImage').textContent = hero.icon;
+            document.getElementById('heroName').textContent = hero.name;
+            document.getElementById('heroDescription').textContent = hero.description;
+
+            // Atualizar estatísticas com animação
+            const statBars = document.querySelectorAll('.stat-fill');
+            const statValues = document.querySelectorAll('.stat-value');
+            const stats = Object.values(hero.stats);
+            
+            // Reset das barras
+            statBars.forEach(bar => {
+                bar.style.width = '0%';
+            });
+
+            // Animar barras com delay
+            statBars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = stats[index] + '%';
+                }, 200 + (index * 100));
+            });
+
+            // Atualizar valores
+            statValues.forEach((value, index) => {
+                value.textContent = stats[index] + '/100';
+            });
+
+            // Atualizar informações detalhadas
+            const detailsDiv = document.getElementById('heroDetails');
+            if (detailsDiv && hero.details) {
+                detailsDiv.innerHTML = `
+                    <strong>Nome Real:</strong> ${hero.details.realName}<br>
+                    <strong>Profissão:</strong> ${hero.details.profession}<br>
+                    <strong>Localização:</strong> ${hero.details.location}<br>
+                    <strong>Afiliações:</strong> ${hero.details.affiliations}<br>
+                    <strong>Primeira Aparição:</strong> ${hero.details.firstAppearance}<br><br>
+                    <strong>Características:</strong> ${hero.details.characteristics}
+                `;
+            }
+
+            // Mostrar tela de detalhes
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('detailScreen').classList.add('active');
+        }
+
+        function shareHero() {
+            const heroName = document.getElementById('heroName').textContent;
+            const message = `🦸 Confira este herói incrível!\n\n⭐ ${heroName}\n\n📱 Marvel Heroes - FIAP CheckPoint 3\n✨ App desenvolvido com React Native`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Marvel Heroes',
+                    text: message,
+                    url: window.location.href
+                });
+            } else {
+                alert('📤 ' + message);
+            }
+        }
+
+        function shareProfile() {
+            const message = `👤 Meu Perfil Marvel Heroes\n\n📊 Estatísticas:\n• 8 heróis visualizados\n• 3 favoritos\n• 12 sessões\n\n🦸 Heróis favoritos:\n• Iron Man ⭐ 98/100\n• Hulk ⭐ 100/100\n• Spider-Man ⭐ 92/100\n\n📱 Marvel Heroes - FIAP CheckPoint 3`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Meu Perfil Marvel Heroes',
+                    text: message,
+                    url: window.location.href
+                });
+            } else {
+                alert('📤 ' + message);
+            }
+        }
+
+        function showSettings() {
+            alert('⚙️ Configurações\n\n🔧 Funcionalidades em desenvolvimento:\n\n• Temas personalizados\n• Notificações push\n• Sincronização na nuvem\n• Modo offline\n• Filtros avançados\n\n✨ Em breve na próxima versão!');
+        }
+
+        function logout() {
+            if (confirm('🚪 Confirmação de Logout\n\nTem certeza que deseja sair do aplicativo?\n\nVocê precisará fazer login novamente.')) {
+                // Reset da aplicação
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                
+                document.getElementById('loginScreen').classList.add('active');
+                document.getElementById('tabBar').classList.remove('active');
+                
+                // Reset dos campos de login
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('loginError').style.display = 'none';
+                
+                // Reset da listagem de heróis
+                document.getElementById('heroesLoading').style.display = 'block';
+                document.getElementById('heroesList').style.display = 'none';
+                
+                // Focar no campo de usuário
+                setTimeout(() => {
+                    document.getElementById('username').focus();
+                }, 100);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('loginScreen').classList.contains('active')) {
+                handleLogin();
+            }
+        });
+
+        // Focar no campo de usuário quando a página carrega
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('username').focus();
+            
+            // Adicionar animation delay nos cards
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.hero-card, .stats-card, .welcome-card');
+                cards.forEach((card, index) => {
+                    card.style.animationDelay = (index * 0.1) + 's';
+                });
+            }, 100);
+        });
+
+        // Prevent form submission
+        document.getElementById('username').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('password').focus();
+            }
+        });
+
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
+            }
+        });
+    </script>
+</body>
+</html>

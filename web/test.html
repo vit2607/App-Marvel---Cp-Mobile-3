@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 EduNav - Teste</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .demo-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .demo-button:hover {
+            background: #5855eb;
+            transform: translateY(-2px);
+        }
+        
+        .phone-mockup {
+            background: #1a1a1a;
+            border-radius: 25px;
+            padding: 15px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+        
+        .phone-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 400px;
+        }
+        
+        .screen-content {
+            text-align: center;
+        }
+        
+        .tab-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .tab {
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            background: #6366f1;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 EduNav - React Native Navigation Demo</h1>
+        
+        <p><strong>Este é um teste simples para verificar se a página está carregando.</strong></p>
+        
+        <div class="phone-mockup">
+            <div class="phone-screen">
+                <div class="screen-content" id="screenContent">
+                    <h3>🏠 Tela Inicial</h3>
+                    <p>Bem-vindo ao EduNav!</p>
+                    <p>Demo de navegação React Native</p>
+                </div>
+                
+                <div class="tab-bar">
+                    <div class="tab active" onclick="changeScreen('home')">🏠 Início</div>
+                    <div class="tab" onclick="changeScreen('courses')">📚 Cursos</div>
+                    <div class="tab" onclick="changeScreen('search')">🔍 Buscar</div>
+                    <div class="tab" onclick="changeScreen('profile')">👤 Perfil</div>
+                </div>
+            </div>
+        </div>
+        
+        <h3>🧭 Teste de Navegação:</h3>
+        <button class="demo-button" onclick="changeScreen('home')">🏠 Ir para Início</button>
+        <button class="demo-button" onclick="changeScreen('courses')">📚 Ver Cursos</button>
+        <button class="demo-button" onclick="changeScreen('search')">🔍 Buscar</button>
+        <button class="demo-button" onclick="changeScreen('profile')">👤 Perfil</button>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+            <h4>✅ Se você está vendo esta página, significa que:</h4>
+            <ul>
+                <li>✅ O servidor web está funcionando</li>
+                <li>✅ O arquivo HTML está sendo carregado</li>
+                <li>✅ O CSS está aplicado corretamente</li>
+                <li>✅ O JavaScript está pronto para funcionar</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function changeScreen(screen) {
+            const content = document.getElementById('screenContent');
+            const tabs = document.querySelectorAll('.tab');
+            
+            // Remove active class from all tabs
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            const screens = {
+                home: `
+                    <h3>🏠 Tela Inicial</h3>
+                    <p>Bem-vindo ao EduNav!</p>
+                    <p>Demo de navegação React Native</p>
+                `,
+                courses: `
+                    <h3>📚 Cursos</h3>
+                    <p>Lista de cursos disponíveis</p>
+                    <p>Stack Navigation ativo!</p>
+                `,
+                search: `
+                    <h3>🔍 Buscar</h3>
+                    <p>Busque por cursos e conteúdo</p>
+                    <p>Tab Navigation funcionando!</p>
+                `,
+                profile: `
+                    <h3>👤 Perfil</h3>
+                    <p>Seus dados e estatísticas</p>
+                    <p>Navegação completa!</p>
+                `
+            };
+            
+            content.innerHTML = screens[screen] || screens.home;
+        }
+        
+        // Test if JavaScript is working
+        console.log('🎓 EduNav Demo carregado com sucesso!');
+        
+        // Show alert when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ Página totalmente carregada!');
+        });
+    </script>
+</body>
+</html>

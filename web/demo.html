@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 EduNav - React Native Navigation Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            height: calc(100vh - 40px);
+        }
+        
+        .phone-container {
+            background: #1a1a1a;
+            border-radius: 25px;
+            padding: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .phone-screen {
+            background: white;
+            border-radius: 20px;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .status-bar {
+            background: #6366f1;
+            color: white;
+            padding: 8px 20px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .screen-content {
+            padding: 20px;
+            height: calc(100% - 110px);
+            overflow-y: auto;
+        }
+        
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: all 0.2s;
+            color: #6b7280;
+            border-radius: 8px;
+        }
+        
+        .tab-item.active {
+            color: #6366f1;
+            background: #eff6ff;
+        }
+        
+        .tab-item span {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+        
+        .tab-item small {
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+        
+        .demo-title {
+            color: #1f2937;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .navigation-type {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #6366f1;
+        }
+        
+        .nav-button {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .nav-button.primary { background: #6366f1; color: white; }
+        .nav-button.secondary { background: #10b981; color: white; }
+        .nav-button.tertiary { background: #f59e0b; color: white; }
+        .nav-button.danger { background: #ef4444; color: white; }
+        
+        .nav-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .back-button {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        
+        .breadcrumb {
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+        
+        .animation-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #10b981;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .drawer-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: none;
+        }
+        
+        .drawer-menu {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 250px;
+            background: white;
+            z-index: 101;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .drawer-menu.open {
+            transform: translateX(0);
+        }
+        
+        .drawer-header {
+            background: #6366f1;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .drawer-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .drawer-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .course-item, .lesson-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .course-item:hover, .lesson-item:hover {
+            background: #f3f4f6;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: #10b981;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #6366f1;
+            display: block;
+        }
+        
+        .demo-features {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .video-placeholder {
+            background: #1f2937;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .search-results {
+            margin-top: 15px;
+        }
+        
+        .search-item {
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .search-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .avatar {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #6366f1;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Simulador do Phone -->
+        <div class="phone-container">
+            <div class="phone-screen">
+                <div class="status-bar">
+                    <span>🎓 EduNav</span>
+                    <span>📶 ⚡ 100%</span>
+                </div>
+                
+                <div class="animation-indicator" id="animationIndicator">
+                    Navegação Ativa
+                </div>
+                
+                <div class="screen-content" id="screenContent">
+                    <!-- Conteúdo será carregado dinamicamente -->
+                </div>
+                
+                <!-- Drawer Menu -->
+                <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()">
+                    <div class="drawer-menu" id="drawerMenu" onclick="event.stopPropagation()">
+                        <div class="drawer-header">
+                            <h3>☰ Menu</h3>
+                            <p>Drawer Navigation</p>
+                        </div>
+                        <div class="drawer-item" onclick="navigateTo('favorites')">
+                            <span style="margin-right: 10px;">⭐</span> Favoritos
+                        </div>
+                        <div class="drawer-item" onclick="navigateTo('settings')">
+                            <span style="margin-right: 10px;">⚙️</span> Configurações
+                        </div>
+                        <div class="drawer-item" onclick="navigateTo('about')">
+                            <span style="margin-right: 10px;">ℹ️</span> Sobre
+                        </div>
+                        <div class="drawer-item" onclick="closeDrawer()">
+                            <span style="margin-right: 10px;">✖️</span> Fechar Menu
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Bar -->
+                <div class="tab-bar">
+                    <div class="tab-item active" data-screen="home" onclick="navigateTo('home')">
+                        <span>🏠</span>
+                        <small>Início</small>
+                    </div>
+                    <div class="tab-item" data-screen="courses" onclick="navigateTo('courses')">
+                        <span>📚</span>
+                        <small>Cursos</small>
+                    </div>
+                    <div class="tab-item" data-screen="search" onclick="navigateTo('search')">
+                        <span>🔍</span>
+                        <small>Buscar</small>
+                    </div>
+                    <div class="tab-item" data-screen="profile" onclick="navigateTo('profile')">
+                        <span>👤</span>
+                        <small>Perfil</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Painel de Controles -->
+        <div class="controls-panel">
+            <h2 class="demo-title">🎓 EduNav - Demonstração Interativa</h2>
+            
+            <div class="navigation-type">
+                <h3>📱 Tab Navigation</h3>
+                <p>Navegação principal por abas na parte inferior</p>
+                <button class="nav-button primary" onclick="navigateTo('home')">🏠 Início</button>
+                <button class="nav-button primary" onclick="navigateTo('courses')">📚 Cursos</button>
+                <button class="nav-button primary" onclick="navigateTo('search')">🔍 Buscar</button>
+                <button class="nav-button primary" onclick="navigateTo('profile')">👤 Perfil</button>
+            </div>
+            
+            <div class="navigation-type">
+                <h3>📚 Stack Navigation</h3>
+                <p>Navegação hierárquica (Cursos → Detalhes → Aula)</p>
+                <button class="nav-button secondary" onclick="navigateTo('courses')">📚 Lista de Cursos</button>
+                <button class="nav-button secondary" onclick="navigateTo('course-detail')">📖 Detalhes do Curso</button>
+                <button class="nav-button secondary" onclick="navigateTo('lesson')">🎥 Aula</button>
+            </div>
+            
+            <div class="navigation-type">
+                <h3>☰ Drawer Navigation</h3>
+                <p>Menu lateral para funcionalidades secundárias</p>
+                <button class="nav-button tertiary" onclick="openDrawer()">☰ Abrir Menu Lateral</button>
+                <button class="nav-button tertiary" onclick="navigateTo('favorites')">⭐ Favoritos</button>
+                <button class="nav-button tertiary" onclick="navigateTo('settings')">⚙️ Configurações</button>
+                <button class="nav-button tertiary" onclick="navigateTo('about')">ℹ️ Sobre</button>
+            </div>
+            
+            <div class="demo-features">
+                <h4>✨ Recursos Demonstrados:</h4>
+                <div class="feature-item">
+                    <span>✅</span> Todos os componentes obrigatórios
+                </div>
+                <div class="feature-item">
+                    <span>✅</span> 9 telas implementadas
+                </div>
+                <div class="feature-item">
+                    <span>✅</span> 3 tipos de navegação
+                </div>
+                <div class="feature-item">
+                    <span>✅</span> Passagem de parâmetros
+                </div>
+                <div class="feature-item">
+                    <span>✅</span> Animações e transições
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado da navegação
+        let currentScreen = 'home';
+        let navigationStack = ['home'];
+        
+        // Simula a navegação entre telas
+        function navigateTo(screen) {
+            if (screen !== currentScreen) {
+                animateTransition();
+                navigationStack.push(screen);
+                currentScreen = screen;
+                updateScreen();
+                updateTabBar();
+                updateBreadcrumb();
+            }
+        }
+        
+        function goBack() {
+            if (navigationStack.length > 1) {
+                animateTransition();
+                navigationStack.pop();
+                currentScreen = navigationStack[navigationStack.length - 1];
+                updateScreen();
+                updateTabBar();
+                updateBreadcrumb();
+            }
+        }
+        
+        function animateTransition() {
+            const indicator = document.getElementById('animationIndicator');
+            indicator.style.animation = 'none';
+            setTimeout(() => {
+                indicator.style.animation = 'pulse 2s infinite';
+            }, 100);
+        }
+        
+        function updateBreadcrumb() {
+            const breadcrumb = document.querySelector('.breadcrumb');
+            if (breadcrumb) {
+                const path = navigationStack.map(screen => {
+                    const names = {
+                        'home': 'Início',
+                        'courses': 'Cursos',
+                        'course-detail': 'Detalhes',
+                        'lesson': 'Aula',
+                        'search': 'Buscar',
+                        'profile': 'Perfil',
+                        'favorites': 'Favoritos',
+                        'settings': 'Configurações',
+                        'about': 'Sobre'
+                    };
+                    return names[screen] || screen;
+                }).join(' → ');
+                breadcrumb.textContent = `📍 ${path}`;
+            }
+        }
+        
+        function updateScreen() {
+            const content = document.getElementById('screenContent');
+            
+            const screens = {
+                home: `
+                    <div class="breadcrumb">📍 Início</div>
+                    <h2>🏠 Bem-vindo ao EduNav!</h2>
+                    <p>Uma plataforma educacional demonstrando navegação React Native</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">150+</span>
+                            <div style="font-size: 12px; color: #6b7280;">Cursos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">5.2k</span>
+                            <div style="font-size: 12px; color: #6b7280;">Alunos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">4.8★</span>
+                            <div style="font-size: 12px; color: #6b7280;">Avaliação</div>
+                        </div>
+                    </div>
+                    
+                    <h3>🧭 Tipos de Navegação:</h3>
+                    <div class="course-item" onclick="navigateTo('courses')">
+                        <strong>📱 Tab Navigation</strong><br>
+                        <small>Navegação principal por abas</small>
+                    </div>
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <strong>📚 Stack Navigation</strong><br>
+                        <small>Navegação hierárquica entre telas</small>
+                    </div>
+                    <div class="course-item" onclick="openDrawer()">
+                        <strong>☰ Drawer Navigation</strong><br>
+                        <small>Menu lateral deslizante</small>
+                    </div>
+                `,
+                courses: `
+                    <div class="breadcrumb">📍 Início → Cursos</div>
+                    <h2>📚 Cursos Disponíveis</h2>
+                    <p>Stack Navigation - Lista hierárquica</p>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <h3>React Native Fundamentals</h3>
+                        <p>Aprenda os conceitos básicos do React Native</p>
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                            <span style="color: #6b7280; font-size: 12px;">⏱️ 8 horas</span>
+                            <span style="color: #10b981; font-size: 12px;">✅ Iniciante</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <h3>Navegação Avançada</h3>
+                        <p>Stack, Tab e Drawer Navigation em detalhes</p>
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                            <span style="color: #6b7280; font-size: 12px;">⏱️ 6 horas</span>
+                            <span style="color: #f59e0b; font-size: 12px;">⚠️ Intermediário</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <h3>UI/UX Design Mobile</h3>
+                        <p>Criando interfaces bonitas e funcionais</p>
+                        <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                            <span style="color: #6b7280; font-size: 12px;">⏱️ 10 horas</span>
+                            <span style="color: #ef4444; font-size: 12px;">🔥 Avançado</span>
+                        </div>
+                    </div>
+                `,
+                'course-detail': `
+                    <button class="back-button" onclick="goBack()">← Voltar</button>
+                    <div class="breadcrumb">📍 Início → Cursos → Detalhes</div>
+                    <h2>📖 React Native Fundamentals</h2>
+                    
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <p><strong>👨‍🏫 Instrutor:</strong> Prof. João Silva</p>
+                        <p><strong>⏱️ Duração:</strong> 8 horas</p>
+                        <p><strong>📊 Nível:</strong> Iniciante</p>
+                        <p><strong>⭐ Avaliação:</strong> 4.8/5 (523 avaliações)</p>
+                    </div>
+                    
+                    <p><strong>📋 Descrição:</strong></p>
+                    <p>Este curso abrange todos os conceitos fundamentais do React Native, incluindo componentes, estado, props e navegação entre telas.</p>
+                    
+                    <h4>📚 Aulas do Curso:</h4>
+                    <div class="lesson-item" onclick="navigateTo('lesson')">
+                        <div>
+                            <strong>1. Introdução ao React Native</strong>
+                            <div style="color: #6b7280; font-size: 12px;">Conceitos básicos e configuração</div>
+                        </div>
+                        <span style="color: #6b7280; font-size: 12px;">45min</span>
+                    </div>
+                    
+                    <div class="lesson-item" onclick="navigateTo('lesson')">
+                        <div>
+                            <strong>2. Componentes e Props</strong>
+                            <div style="color: #6b7280; font-size: 12px;">View, Text, Button, StyleSheet</div>
+                        </div>
+                        <span style="color: #6b7280; font-size: 12px;">60min</span>
+                    </div>
+                    
+                    <div class="lesson-item" onclick="navigateTo('lesson')">
+                        <div>
+                            <strong>3. Navegação entre Telas</strong>
+                            <div style="color: #6b7280; font-size: 12px;">Stack, Tab e Drawer Navigation</div>
+                        </div>
+                        <span style="color: #6b7280; font-size: 12px;">75min</span>
+                    </div>
+                `,
+                lesson: `
+                    <button class="back-button" onclick="goBack()">← Voltar ao Curso</button>
+                    <div class="breadcrumb">📍 Início → Cursos → Detalhes → Aula</div>
+                    <h2>🎥 Introdução ao React Native</h2>
+                    
+                    <div class="video-placeholder">
+                        <div style="font-size: 48px; margin-bottom: 10px;">▶️</div>
+                        <p>Vídeo da Aula (45min)</p>
+                        <div style="font-size: 12px; opacity: 0.7; margin-top: 10px;">
+                            Stack Navigation em ação!
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <h4>📝 Nesta aula você aprenderá:</h4>
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li>O que é React Native e suas vantagens</li>
+                            <li>Configuração do ambiente de desenvolvimento</li>
+                            <li>Criação do seu primeiro projeto</li>
+                            <li>Estrutura de arquivos e pastas</li>
+                            <li>Componentes básicos: View, Text, Button</li>
+                        </ul>
+                    </div>
+                    
+                    <h4>📈 Seu Progresso:</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%"></div>
+                    </div>
+                    <p style="font-size: 12px; color: #6b7280;">65% concluído - Continue assistindo!</p>
+                `,
+                search: `
+                    <div class="breadcrumb">📍 Buscar</div>
+                    <h2>🔍 Buscar Conteúdo</h2>
+                    <p>Tab Navigation - Tela de busca</p>
+                    
+                    <input type="text" placeholder="Digite o que você está procurando..." class="search-input" onkeyup="performSearch(this.value)">
+                    
+                    <div style="margin: 20px 0;">
+                        <h4>🔥 Buscas Populares:</h4>
+                        <div class="search-results" id="searchResults">
+                            <div class="search-item" onclick="navigateTo('course-detail')">
+                                <strong>React Native Navigation</strong>
+                                <div style="color: #6b7280; font-size: 12px;">Stack, Tab e Drawer Navigation</div>
+                            </div>
+                            <div class="search-item" onclick="navigateTo('course-detail')">
+                                <strong>Estado e Props</strong>
+                                <div style="color: #6b7280; font-size: 12px;">Gerenciamento de estado em componentes</div>
+                            </div>
+                            <div class="search-item" onclick="navigateTo('course-detail')">
+                                <strong>Styling Components</strong>
+                                <div style="color: #6b7280; font-size: 12px;">StyleSheet e design responsivo</div>
+                            </div>
+                            <div class="search-item" onclick="navigateTo('course-detail')">
+                                <strong>API Integration</strong>
+                                <div style="color: #6b7280; font-size: 12px;">Consumindo APIs REST em React Native</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #eff6ff; padding: 15px; border-radius: 8px; border-left: 4px solid #6366f1;">
+                        <h4>💡 Dica:</h4>
+                        <p style="font-size: 14px; margin: 5px 0;">Use palavras-chave como "navegação", "componentes" ou "styling" para encontrar cursos específicos.</p>
+                    </div>
+                `,
+                profile: `
+                    <div class="breadcrumb">📍 Perfil</div>
+                    <h2>👤 Perfil do Usuário</h2>
+                    <p>Tab Navigation - Dados pessoais</p>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div class="avatar">👨‍💻</div>
+                        <h3>Daniel (Krassoo)</h3>
+                        <p style="color: #6b7280;">Desenvolvedor React Native</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number">12</span>
+                            <div style="font-size: 12px; color: #6b7280;">Cursos Concluídos</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">156h</span>
+                            <div style="font-size: 12px; color: #6b7280;">Horas de Estudo</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">4.9★</span>
+                            <div style="font-size: 12px; color: #6b7280;">Média de Avaliações</div>
+                        </div>
+                    </div>
+                    
+                    <h4>🏆 Conquistas Recentes:</h4>
+                    <div class="course-item">
+                        <strong>🥇 Expert em Navegação</strong><br>
+                        <small>Completou todos os cursos de navegação React Native</small>
+                    </div>
+                    <div class="course-item">
+                        <strong>📱 Desenvolvedor Mobile</strong><br>
+                        <small>Criou seu primeiro app React Native</small>
+                    </div>
+                    
+                    <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; border-left: 4px solid #10b981; margin-top: 20px;">
+                        <h4>🎯 Próximo Objetivo:</h4>
+                        <p style="font-size: 14px; margin: 5px 0;">Completar o curso "Animações Avançadas"</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 30%"></div>
+                        </div>
+                        <p style="font-size: 12px; color: #6b7280;">30% concluído</p>
+                    </div>
+                `,
+                favorites: `
+                    <button class="back-button" onclick="closeDrawer()">← Fechar Menu</button>
+                    <div class="breadcrumb">📍 Menu → Favoritos</div>
+                    <h2>⭐ Cursos Favoritos</h2>
+                    <p>Drawer Navigation - Seus cursos salvos</p>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h4>React Native Fundamentals</h4>
+                                <p style="color: #6b7280; font-size: 12px;">Adicionado em 15/10/2025</p>
+                            </div>
+                            <span style="color: #f59e0b;">⭐</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h4>Navegação Avançada</h4>
+                                <p style="color: #6b7280; font-size: 12px;">Adicionado em 20/10/2025</p>
+                            </div>
+                            <span style="color: #f59e0b;">⭐</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-item" onclick="navigateTo('course-detail')">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h4>UI/UX Design Mobile</h4>
+                                <p style="color: #6b7280; font-size: 12px;">Adicionado em 25/10/2025</p>
+                            </div>
+                            <span style="color: #f59e0b;">⭐</span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #fef3c7; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                        <h4>💡 Dica:</h4>
+                        <p style="font-size: 14px; margin: 5px 0;">Toque no ⭐ em qualquer curso para adicioná-lo aos favoritos!</p>
+                    </div>
+                `,
+                settings: `
+                    <button class="back-button" onclick="closeDrawer()">← Fechar Menu</button>
+                    <div class="breadcrumb">📍 Menu → Configurações</div>
+                    <h2>⚙️ Configurações</h2>
+                    <p>Drawer Navigation - Preferências do app</p>
+                    
+                    <h4>📱 Configurações do App:</h4>
+                    <div class="setting-item">
+                        <span>🔔 Notificações</span>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span>🌙 Modo Escuro</span>
+                        <label class="switch">
+                            <input type="checkbox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span>📱 Download Automático</span>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span>🔊 Som dos Vídeos</span>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <h4 style="margin-top: 30px;">🌐 Configurações de Conta:</h4>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>📧 Email:</strong> daniwahbakrasil@gmail.com
+                    </div>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>🌍 Idioma:</strong> Português (Brasil)
+                    </div>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>⏰ Fuso Horário:</strong> GMT-3 (Brasília)
+                    </div>
+                `,
+                about: `
+                    <button class="back-button" onclick="closeDrawer()">← Fechar Menu</button>
+                    <div class="breadcrumb">📍 Menu → Sobre</div>
+                    <h2>ℹ️ Sobre o EduNav</h2>
+                    <p>Drawer Navigation - Informações do projeto</p>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="font-size: 60px;">🎓</div>
+                        <h3>EduNav</h3>
+                        <p style="color: #6b7280;">React Native Navigation Demo</p>
+                    </div>
+                    
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <p><strong>📱 Versão:</strong> 1.0.0</p>
+                        <p><strong>👨‍💻 Desenvolvido por:</strong> Daniel (Krassoo)</p>
+                        <p><strong>⚛️ Tecnologia:</strong> React Native 0.72.6</p>
+                        <p><strong>🎯 Objetivo:</strong> Demonstrar navegação mobile</p>
+                    </div>
+                    
+                    <h4>✨ Recursos Implementados:</h4>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>✅ Tab Navigation</strong><br>
+                        <small>Navegação por abas na parte inferior</small>
+                    </div>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>✅ Stack Navigation</strong><br>
+                        <small>Navegação hierárquica entre telas</small>
+                    </div>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>✅ Drawer Navigation</strong><br>
+                        <small>Menu lateral deslizante</small>
+                    </div>
+                    <div class="course-item" style="cursor: default;">
+                        <strong>✅ Componentes Obrigatórios</strong><br>
+                        <small>View, Text, Button, StyleSheet, etc.</small>
+                    </div>
+                    
+                    <div style="background: #eff6ff; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center;">
+                        <p><strong>🚀 GitHub:</strong></p>
+                        <p style="font-size: 14px; color: #6366f1;">github.com/Krassoo/EduNav</p>
+                    </div>
+                `
+            };
+            
+            content.innerHTML = screens[currentScreen] || screens.home;
+        }
+        
+        function updateTabBar() {
+            const tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                const tabScreen = tab.dataset.screen;
+                if ((tabScreen === currentScreen) || 
+                    (currentScreen === 'home' && tabScreen === 'home') ||
+                    (['courses', 'course-detail', 'lesson'].includes(currentScreen) && tabScreen === 'courses') ||
+                    (currentScreen === 'search' && tabScreen === 'search') ||
+                    (currentScreen === 'profile' && tabScreen === 'profile')) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        function openDrawer() {
+            document.getElementById('drawerOverlay').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('drawerMenu').classList.add('open');
+            }, 10);
+            animateTransition();
+        }
+        
+        function closeDrawer() {
+            document.getElementById('drawerMenu').classList.remove('open');
+            setTimeout(() => {
+                document.getElementById('drawerOverlay').style.display = 'none';
+            }, 300);
+        }
+        
+        function performSearch(term) {
+            // Simula busca em tempo real
+            console.log('Buscando por:', term);
+        }
+        
+        // Inicializa a aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScreen();
+            updateTabBar();
+        });
+    </script>
+</body>
+</html>
